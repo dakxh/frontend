@@ -1,65 +1,54 @@
-import Image from "next/image";
+import Link from 'next/link';
+import Image from 'next/image';
 
-export default function Home() {
+const CATALOG_URL = 'https://huggingface.co/datasets/Gravatar44/record/resolve/main/global_catalog.json';
+
+// Strict Type Definition for the Catalog
+interface CatalogItem {
+  id: number;
+  type: 'movie' | 'series';
+  title: string;
+  year: string;
+  quality: string;
+  date_added: number;
+  hls_manifest_url?: string;
+  series_metadata_url?: string;
+  poster_url: string;
+}
+
+export default async function CatalogGrid() {
+  const res = await fetch(CATALOG_URL, { next: { revalidate: 3600 } });
+  const catalog: CatalogItem[] = await res.json();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="max-w-screen-2xl mx-auto p-4 md:p-8">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4 md:gap-6">
+        {catalog.map((item) => (
+          <Link 
+            key={item.id} 
+            href={`/watch/${item.id}`}
+            className="group relative flex flex-col gap-2 transition-transform duration-200 hover:-translate-y-1"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            <div className="relative aspect-[2/3] w-full overflow-hidden rounded bg-neutral-900 ring-1 ring-neutral-800 group-hover:ring-neutral-500">
+              <Image 
+                src={item.poster_url} 
+                alt={item.title} 
+                fill 
+                sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 15vw"
+                className="object-cover"
+                unoptimized
+              />
+              <div className="absolute top-2 right-2 bg-neutral-950/80 backdrop-blur-md px-1.5 py-0.5 rounded text-[10px] font-mono text-neutral-400 uppercase border border-neutral-800">
+                {item.type}
+              </div>
+            </div>
+            <div>
+              <h2 className="text-sm font-medium leading-tight line-clamp-1 group-hover:text-white">{item.title}</h2>
+              <p className="text-xs text-neutral-500 font-mono mt-0.5">{item.year} • {item.quality || '1080p'}</p>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </main>
   );
 }
